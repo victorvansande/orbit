@@ -187,6 +187,34 @@ export function syncStars(sky, done) {
   return sky;
 }
 
+// Afstand tot de dichtstbijzijnde ster via een raster van vakjes (audit 15/12/2026, A6-004): eerst liep elke kandidaat
+// alle sterren af, waardoor opstarten met duizenden sterren seconden duurde. Zelfde uitkomst, ring per ring gezocht:
+// na ring k ligt alles verderop minstens k vakjes ver, dus wie dichter gevonden is, is de dichtste.
+const CELL = 12;
+function nearestIn(stars) {
+  const grid = new Map(), key = (i, j) => i * 4096 + j;
+  for (const s of stars) {
+    const k = key(Math.floor(s.x / CELL), Math.floor(s.y / CELL));
+    const list = grid.get(k);
+    if (list) list.push(s); else grid.set(k, [s]);
+  }
+  const rings = Math.ceil(2 * SKY_MAX / CELL) + 2;
+  return (x, y) => {
+    if (!stars.length) return Infinity;
+    const ci = Math.floor(x / CELL), cj = Math.floor(y / CELL);
+    let best = Infinity;
+    for (let r = 0; r <= rings; r++) {
+      for (let i = ci - r; i <= ci + r; i++) for (let j = cj - r; j <= cj + r; j++) {
+        if (Math.max(Math.abs(i - ci), Math.abs(j - cj)) !== r) continue;
+        const list = grid.get(key(i, j));
+        if (list) for (const s of list) { const d = Math.hypot(s.x - x, s.y - y); if (d < best) best = d; }
+      }
+      if (best <= r * CELL) break;
+    }
+    return best;
+  };
+}
+
 // Best candidate (Mitchell): een paar willekeurige kandidaten rond de plek waar de taak uitfonkelde (niet op het pad
 // zelf), en daarvan de kandidaat die het verst van alle bestaande sterren ligt. Geeft een natuurlijke, gelijkmatige
 // spreiding zonder raster en zonder klonters. Lukt het niet in de buurt, dan ergens anders aan de hemel.
@@ -194,7 +222,7 @@ export function placeStar(sky, id, near, save = true, visible = null) {
   if (sky.stars.some(s => s.id === id)) return sky;
   // een nieuwe hemel: alleen de sterren die nu op het scherm staan tellen voor de spreiding
   const stars = visible ? sky.stars.filter(s => visible(s.id)) : sky.stars;
-  const nearest = (x, y) => stars.reduce((m, s) => Math.min(m, Math.hypot(s.x - x, s.y - y)), Infinity);
+  const nearest = nearestIn(stars);
   const inSky = (x, y) => { const r = Math.hypot(x, y); return r >= SKY_MIN && r <= SKY_MAX; };
   const pick = (gen, tries, gap) => {
     let best = null, bestD = -1;
