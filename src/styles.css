@@ -223,6 +223,7 @@ body.is-focus .greeting { z-index: 4; }
    uit een lege komeet, maar dan zag je het logo nooit volledig). De letters buigen naar de komeet als een gedempte veer
    (naar binnen, klein voorbij, nog eens terug, stil), de r eerst en het minst, de t als laatste en het meest; de kop ademt
    één keer mee. Afstanden in eenheden van het logo (742 hoog): 34 tot 112, op 22 px hoog 1 tot 3,3 px. */
+.brand-btn { display: block; flex: none; }   /* de knop zit in de kop, zodat de pagina een h1 houdt (audit A4-005) */
 .brand-mark { display: block; flex: none; height: 22px; width: auto; overflow: visible; }
 .bm-ink { fill: var(--ink); }
 .bm-head { fill: var(--core); transform-box: fill-box; transform-origin: center; }
