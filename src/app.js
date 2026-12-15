@@ -1394,7 +1394,9 @@ function deleteTask(id, li, { skip = false } = {}) {
     check.style.opacity = '0';
   }
 
+  let deleted = false;   // ongedaan maken vóór het verwijderen (binnen de uitschuif) annuleert enkel, anders verdween ze toch
   const performDelete = () => {
+    deleted = true;
     // 2. Meet de posities van alle overige rijen voor verwijdering uit de DOM
     const allTracks = Array.from(groupsEl.querySelectorAll('.track')).filter(el => el !== li);
     const positions = allTracks.map(el => ({ el, top: el.getBoundingClientRect().top }));
@@ -1447,9 +1449,10 @@ function deleteTask(id, li, { skip = false } = {}) {
   };
 
   const delay = reducedMotion.matches ? 0 : 160;
-  setTimeout(performDelete, delay);
+  const deleteTimer = setTimeout(performDelete, delay);
 
   const undoDelete = () => {
+    if (!deleted) { clearTimeout(deleteTimer); leaving.delete(id); groupsEl.style.pointerEvents = ''; render(); return; }
     // de volgende weer weg, met afvink- en verwijdermarkering zodat ze ook op gekoppelde toestellen verdwijnt zonder ster
     if (next) { tasks = tasks.filter(t => t.id !== next.id); gone[next.id] = archDel[next.id] = Date.now(); saveArchDel(archDel); }
     if (!task.demo) {
