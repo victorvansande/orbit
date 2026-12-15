@@ -4,11 +4,11 @@ To-do-visualizer: taken draaien als slanke, taps toelopende bollen (kometen) ron
 
 ## Zuinig met tokens (Victor, 08/11/2026)
 
-Dit bestand wordt bij elke beurt meegelezen, dus het blijft kort (doel: onder 15 KB). Alle details, de geschiedenis van elke keuze en de volledige overdracht staan in **`docs/kennis.md`** (het naslagwerk, ongeveer 340 KB).
+Dit bestand wordt bij elke beurt meegelezen, dus het blijft kort (doel: onder 15 KB). Alle details, de geschiedenis van elke keuze en de volledige overdracht staan in **`docs/kennis.md`** (het naslagwerk, ongeveer 520 KB).
 - **Lees `docs/kennis.md` nooit volledig.** Zoek met grep op een functie, bestand, sleutel of sectienaam (bv. `grep -n "## Geluid" docs/kennis.md`) en lees enkel die paar regels of die sectie.
 - **Nieuwe kennis**: details (wat, waarom, keuze van Victor met datum en wat hij afwees, bestanden, functies, sleutels, hoe getest) gaan in de juiste sectie van `docs/kennis.md`, kort en zonder herhaling. Hier enkel een nieuwe harde regel of een regel onder Overdracht.
 - **Overdracht**: hieronder hooguit de laatste 10 regels; oudere regels verhuizen naar het einde van `docs/kennis.md`.
-- **Werkwijze**: lees enkel de bestanden en stukken die je nodig hebt (grep, `sed -n`), niet hele modules. Grote bestanden: `src/app.js` (ongeveer 3500 regels), `src/styles.css`, `src/scene/scene.js`.
+- **Werkwijze**: lees enkel de bestanden en stukken die je nodig hebt (grep, `sed -n`), niet hele modules. Grote bestanden: `src/app.js` (ongeveer 4000 regels), `src/styles.css`, `src/scene/scene.js`.
 - **Testen**: één Playwright-script per taak dat alle maten en thema's in één keer afloopt en DOM-metingen als tekst geeft. Schermafbeeldingen met `deviceScaleFactor: 1`, enkel het stuk dat ertoe doet (`clip`), en alleen bekijken als het om het uiterlijk gaat; meerdere samen op één blad.
 - **Voorstellen**: hooguit drie varianten, compact, tenzij Victor meer vraagt.
 - **Antwoorden**: kort, geen samenvatting van wat al in de commit staat.
@@ -56,11 +56,11 @@ index.html, sw.js, manifest.webmanifest, favicon.*   root
 icons/  worker/ (sync-server Cloudflare)  brand/ (merk)  ontwerp/ (voorstellen, niets laadt het)  docs/ (naslag)
 src/app.js       ingang en regisseur (te groot; nieuwe functies niet hier)
 src/styles.css   alle stijl, tokens bovenaan, secties /* ---- Naam ---- */
-src/core/   config, i18n, deadline, demo, mark, badge
-src/data/   store, backup, stats, feats, recap
+src/core/   config, i18n, deadline, demo, mark, badge, gifts
+src/data/   store, backup, stats, feats, recap, scores
 src/sync/   sync, pair, keychain
-src/scene/  scene, wheel, legend, fx, matrix, greet, sound, promo, turn, hole, gravity
-src/focus/  timer, sand, glass, fidget, panel, life, weather, quotes, plasma, breakout, snake, swing, raster, tree, terra, garden, nature, brush, light, falls, dew, fauna, tools
+src/scene/  scene, wheel, legend, fx, matrix, greet, sound, promo, turn, hole, gravity, horizon, streak
+src/focus/  timer, sand, glass, fidget, panel, life, weather, quotes, plasma, breakout, snake, swing, tree, ascii, year, terra, garden, nature, brush, light, falls, dew, fauna, tools
 src/vendor/ code van derden met bron en licentie, pas geladen als nodig
 ```
 - Eén bestand, één verantwoordelijkheid, in de map van zijn domein. Afhankelijkheden één kant op: `core` niets, `data` core, `sync` core en data, `scene` core, `focus` core en scene; enkel `app.js` importeert alles. Nieuwe functie = module met `createX(...)`, `app.js` verbindt.
@@ -78,7 +78,6 @@ src/vendor/ code van derden met bron en licentie, pas geladen als nodig
 
 Hooguit de laatste 10 regels, nieuwste onderaan (oudere: einde van `docs/kennis.md`).
 
-- 15/11/2026, Claude Code: Kleurkiezer vervangen door het origineel van ASCII Magic, letterlijk op vraag van Victor (`src/vendor/colorpicker.js`, getekend in de look "dots" door `src/focus/ascii.js`, eigen versie weg). Open: Victor kijkt; geen aanraking in het origineel.
 - 15/11/2026, Claude Code: Spinners vervangen door het origineel van ASCII Magic, letterlijk op vraag van Victor (`src/vendor/spinners.js`, look "dense" in `src/focus/ascii.js`, kit gedeeld in `src/vendor/asciikit.js`). Open: Victor kijkt.
 - 15/11/2026, Claude Code: Rif vervangen door het origineel van ASCII Magic, letterlijk op vraag van Victor (`src/vendor/reef.js`, look "dots"). Woud en Jaar zijn nog eigen code. Open: Victor kijkt.
 - 15/11/2026, Claude Code: Woud vervangen door het origineel van ASCII Magic, letterlijk op vraag van Victor; ook hun renderer (`paintTone`) en scene.js nu letterlijk in `src/vendor/ascii*.js`, dus alle vier de stukken tekenen exact zoals bij hen. Jaar blijft eigen code met echte gegevens. Open: Victor kijkt.
@@ -88,3 +87,4 @@ Hooguit de laatste 10 regels, nieuwste onderaan (oudere: einde van `docs/kennis.
 - 17/11/2026, Claude Code: kleurenonderzoek voor de momenten, drie voorstellen rond het rood van Nu (artifact "Orbit momentkleuren", `ontwerp/kleuren/`): V1 Risodruk gekozen en gebouwd (Vandaag `#E3852E`, Week `#1E9397`, Maand `#365694`, Ooit `#2F2B43`; donker in `config.js`); details in `docs/kennis.md`, sectie Niveaus. Open: Victor kijkt op pc en gsm.
 - 17/11/2026, Claude Code: drie voorstellen voor een diep geluid bij de klik op het zwarte gat (artifact "Orbit zwart gat geluid", `ontwerp/zwartgat/geluid.html`): G3 Kolk gekozen en gebouwd (`playHole()` in `sound.js`, opgeroepen in `swell()` van `hole.js`). Open: Victor luistert op pc.
 - 18/11/2026, Claude Code: fidget Halftone (`raster`) verwijderd; keuzemenu van het bakje in twee strak gestapelde kolommen (Vloeistof + Natuur, Interactief + Paneel), geen leegte meer. Open: Victor kijkt op pc en gsm.
+- 15/12/2026, Claude Code: audit met de audit-skill van Victor; terugvalteksten in `index.html` gelijk aan `i18n.js`, dode luisteraar weg, Structuur en Bestanden bijgewerkt (details: `docs/kennis.md`, Audit met de audit-skill). Open: Victor kiest uit de voorstellen in het gesprek.

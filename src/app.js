@@ -2651,8 +2651,6 @@ function openFeats(tab) {
   if (!featsDialog.open) featsDialog.showModal();
   featsDialog.querySelector('.feats-card').scrollTop = 0;
 }
-$('feats-btn')?.addEventListener('click', () => { setMenu(false); openFeats(); });
-$('feats-badge')?.addEventListener('click', () => { setMenu(false); openFeats(); });
 document.querySelector('.menu-feats-row')?.addEventListener('click', () => { setMenu(false); openFeats(); });
 $('stats-rank-hint')?.addEventListener('click', openFeats);
 $('feats-close').addEventListener('click', () => featsDialog.close());
