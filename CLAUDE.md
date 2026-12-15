@@ -57,7 +57,7 @@ icons/  worker/ (sync-server Cloudflare)  brand/ (merk)  ontwerp/ (voorstellen, 
 src/app.js       ingang en regisseur (te groot; nieuwe functies niet hier)
 src/styles.css   alle stijl, tokens bovenaan, secties /* ---- Naam ---- */
 src/core/   config, i18n, deadline, demo, mark, badge, gifts
-src/data/   store, backup, stats, feats, recap, scores
+src/data/   store, backup, stats, feats, recap, scores, hall
 src/sync/   sync, pair, keychain
 src/scene/  scene, wheel, legend, fx, matrix, greet, sound, promo, turn, hole, gravity, horizon, streak
 src/focus/  timer, sand, glass, fidget, panel, life, weather, quotes, plasma, breakout, snake, swing, tree, ascii, year, terra, garden, nature, brush, light, falls, dew, fauna, tools
@@ -78,7 +78,6 @@ src/vendor/ code van derden met bron en licentie, pas geladen als nodig
 
 Hooguit de laatste 10 regels, nieuwste onderaan (oudere: einde van `docs/kennis.md`).
 
-- 15/11/2026, Claude Code: Spinners vervangen door het origineel van ASCII Magic, letterlijk op vraag van Victor (`src/vendor/spinners.js`, look "dense" in `src/focus/ascii.js`, kit gedeeld in `src/vendor/asciikit.js`). Open: Victor kijkt.
 - 15/11/2026, Claude Code: Rif vervangen door het origineel van ASCII Magic, letterlijk op vraag van Victor (`src/vendor/reef.js`, look "dots"). Woud en Jaar zijn nog eigen code. Open: Victor kijkt.
 - 15/11/2026, Claude Code: Woud vervangen door het origineel van ASCII Magic, letterlijk op vraag van Victor; ook hun renderer (`paintTone`) en scene.js nu letterlijk in `src/vendor/ascii*.js`, dus alle vier de stukken tekenen exact zoals bij hen. Jaar blijft eigen code met echte gegevens. Open: Victor kijkt.
 - 17/11/2026, Claude Code: herhalende taak verwijderen vraagt nu Enkel deze of Hele reeks (regel onder de taak); Enkel deze slaat over zonder ster en zet meteen de volgende (notitie gaat mee), het zwarte gat slaat altijd enkel deze keer over. Open: Victor probeert op pc en gsm (vegen).
@@ -88,3 +87,4 @@ Hooguit de laatste 10 regels, nieuwste onderaan (oudere: einde van `docs/kennis.
 - 17/11/2026, Claude Code: drie voorstellen voor een diep geluid bij de klik op het zwarte gat (artifact "Orbit zwart gat geluid", `ontwerp/zwartgat/geluid.html`): G3 Kolk gekozen en gebouwd (`playHole()` in `sound.js`, opgeroepen in `swell()` van `hole.js`). Open: Victor luistert op pc.
 - 18/11/2026, Claude Code: fidget Halftone (`raster`) verwijderd; keuzemenu van het bakje in twee strak gestapelde kolommen (Vloeistof + Natuur, Interactief + Paneel), geen leegte meer. Open: Victor kijkt op pc en gsm.
 - 15/12/2026, Claude Code: audit met de audit-skill van Victor; terugvalteksten in `index.html` gelijk aan `i18n.js`, dode luisteraar weg, Structuur en Bestanden bijgewerkt (details: `docs/kennis.md`, Audit met de audit-skill). Open: Victor kiest uit de voorstellen in het gesprek.
+- 15/12/2026, Claude Code: voorstellen uit de audit uitgevoerd: ongedaan maken net na verwijderen, trefzones 36 px, knop Naar mijn taken, sterren via een raster (opstart met 3000 sterren 1,4 s), logo-knop in de h1, venster Prestaties naar `src/data/hall.js`. Open: CSP en scène in rust opnieuw voorgelegd; Victor probeert verwijderen en trefzones op gsm.
