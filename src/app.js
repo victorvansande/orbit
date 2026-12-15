@@ -18,7 +18,7 @@ import { renderQr, codeFromText, createScanner, deviceName } from './sync/pair.j
 import { canStore, storeCode, wasOffered, markOffered } from './sync/keychain.js';
 import { loadArchive, saveArchive, loadArchDel, saveArchDel, mergeArchive, loadSnapshots, snapshot, lastSnapshotAt, STORE_KEYS } from './data/store.js';
 import { tx, LANG, LOCALE, setLang, applyStatic, reasonText, DEMO_TITLES } from './core/i18n.js';
-import { badgeSvg, rankSvg, rankMetal, RANK_BOX, starPath } from './core/badge.js';
+import { badgeSvg, starPath } from './core/badge.js';
 import { GIFTS, loadGiftPrefs, saveGiftPrefs, giftsAt, activeGifts } from './core/gifts.js';
 import { createPromo, PROMO_MS, landAt } from './scene/promo.js';
 import { greeting, coreLine } from './scene/greet.js';
@@ -27,7 +27,8 @@ import { createFidget } from './focus/fidget.js';
 import { createTimer, timerState, saveTimerState, TIMER_KEY } from './focus/timer.js';
 import { createGlass } from './focus/glass.js';
 import { loadScores, saveScores, mergeScores, scoresSig, createScoreStore, isScoreKey } from './data/scores.js';
-import { FEATS, FEATS_KEY, RANK_NAMES, GROUPS, groupName, loadFeats, saveFeats, mergeFeats, recordDone, recordEvent, recordFocus, backfill, purge, evaluate, revoke } from './data/feats.js';
+import { createHall } from './data/hall.js';
+import { FEATS_KEY, loadFeats, saveFeats, mergeFeats, recordDone, recordEvent, recordFocus, backfill, purge, evaluate, revoke } from './data/feats.js';
 import { softReveal, whiteBurst, smallNight, coreWave, monthGate, createWall, emberGlow } from './scene/fx.js';
 import { turnStyle, TURN_STYLES } from './scene/turn.js';
 import { loadRecap, saveRecap, monthKey, monthStart, monthStats, drawPoster, posterBlob, posterName } from './data/recap.js';
@@ -2479,7 +2480,6 @@ $('turn-replay').addEventListener('click', () => {
 });
 
 const featsDialog = $('feats');
-const DATE_SHORT = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
 const featQueue = [];
 // demo: prestaties en punten tellen enkel wat in deze demo gebeurt, zodat je altijd van 0 begint (Victor)
 const FEATS_SINCE = DEMO_MODE ? Date.now() : 0;
@@ -2507,48 +2507,19 @@ function offerGifts() {
   const text = fresh.length === 1 ? tx('toast.gift1', { name: tx(`gift.${fresh[0].id}`) }) : tx('toast.gifts', { n: fresh.length });
   showToast(text, openGifts, tx('toast.giftShow'), 'gift');
 }
-function openGifts() { openFeats('gifts'); }
-// Geschenken staan in een eigen tabblad naast Prestaties (P3 met schakelaar S1, Victor 10/11/2026): niet vooraan bij het
-// openen, wel één tik ver. De knop Bekijk in de geschenkmelding opent meteen dit tabblad.
-let featsTab = 'feats';
-function giftSection() {
-  const sec = el('section', 'feats-group is-gifts');
-  const ul = el('ul', 'feats-grid');
-  ul.append(...GIFTS.map(giftTile));
-  sec.append(el('p', 'gifts-note', tx('gifts.note')), ul);
-  return sec;
-}
-function giftTile(g) {
-  // G1 Inkt (Victor, 10/11/2026, in plaats van de schakelaar): de hele tegel is de knop. Aan krijgt ze een zweem van het
-  // metaal van de rang met een fijn zeshoekig raster, die openvloeit vanaf de tik; uit staat het rangteken in grafiet.
-  const got = g.rank <= giftLevel;
-  const li = el('li');
-  const tile = el(got ? 'button' : 'div', `feat gift${got ? ' is-got' : ''}`);
-  tile.style.setProperty('--tint', `var(--tier-${rankMetal(g.rank)})`);
-  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  icon.setAttribute('viewBox', RANK_BOX); icon.setAttribute('class', 'feat-badge gift-badge'); icon.setAttribute('aria-hidden', 'true');
-  icon.innerHTML = rankSvg(g.rank);
-  const body = el('span', 'feat-body');
-  body.append(el('span', 'feat-name', got ? tx(`gift.${g.id}`) : tx('gift.locked')),
-    el('span', 'feat-desc', got ? tx(`gift.${g.id}.desc`) : tx('gift.lockedDesc', { n: g.rank, name: RANK_NAMES[g.rank - 1] })));
-  tile.append(icon, body);
-  if (got) {
-    tile.type = 'button';
-    tile.setAttribute('role', 'switch');
-    tile.setAttribute('aria-checked', String(!giftPrefs.off[g.id]));
-    tile.addEventListener('click', e => {
-      const r = tile.getBoundingClientRect(), mouse = e.detail > 0;   // toetsenbord: vanuit het midden
-      tile.style.setProperty('--x', `${mouse ? e.clientX - r.left : r.width / 2}px`);
-      tile.style.setProperty('--y', `${mouse ? e.clientY - r.top : r.height / 2}px`);
-      if (giftPrefs.off[g.id]) delete giftPrefs.off[g.id]; else giftPrefs.off[g.id] = 1;
-      saveGiftPrefs(giftPrefs);
-      applyGifts(giftLevel);
-      tile.setAttribute('aria-checked', String(!giftPrefs.off[g.id]));   // ter plaatse, zodat de inkt zichtbaar vloeit
-    });
-  }
-  li.append(tile);
-  return li;
-}
+function openGifts() { hall.open('gifts'); }
+// Het venster met prestaties en geschenken (tabbladen, tegels, rangbadge in het menu): src/data/hall.js
+const hall = createHall({
+  dialog: featsDialog,
+  now: featsNow,
+  giftState: () => ({ level: giftLevel, prefs: giftPrefs }),
+  toggleGift: id => {
+    if (giftPrefs.off[id]) delete giftPrefs.off[id]; else giftPrefs.off[id] = 1;
+    saveGiftPrefs(giftPrefs);
+    applyGifts(giftLevel);
+  },
+});
+const renderFeats = () => hall.render(), openFeats = tab => hall.open(tab);
 function checkFeats(pop) {
   const r = featsNow();
   if (r.fresh.length) {
@@ -2558,107 +2529,15 @@ function checkFeats(pop) {
     notifySync();
   }
   saveFeats(feats);
-  renderFeatsBadge(r);
+  hall.badge(r);
   if (featsDialog.open) renderFeats();
   if (featQueue.length) showFeatPop();
   noteRank(r, pop);
   if (r.rank.level !== giftLevel || !giftsReady) { giftsReady = true; applyGifts(r.rank.level); if (featsDialog.open) renderFeats(); }
   offerGifts();
 }
-function renderFeatsBadge(r = featsNow()) {
-  const b = $('feats-badge'), hint = $('stats-rank-hint');
-  if (b) {
-    b.style.setProperty('--tier', `var(--tier-${rankMetal(r.rank.level)})`);
-    b.style.setProperty('--rank-cut', 'var(--surface)');
-    if (r.stars) {
-      b.innerHTML = `<svg viewBox="${RANK_BOX}" aria-hidden="true">${rankSvg(r.rank.level)}</svg><span>${tx('feats.badge', { rank: r.rank.name, n: r.points.toLocaleString(LOCALE) })}</span>`;
-    } else {
-      b.innerHTML = `<span>${tx('feats.title')}</span>`;
-    }
-  }
-  if (hint) {
-    hint.hidden = !r.stars;
-    if (r.stars) {
-      hint.style.setProperty('--tier', `var(--tier-${rankMetal(r.rank.level)})`);
-      hint.style.setProperty('--rank-cut', 'var(--bg)');
-      hint.innerHTML = `<svg viewBox="${RANK_BOX}" aria-hidden="true">${rankSvg(r.rank.level)}</svg><span class="stats-rank-name">${r.rank.name}</span>`;
-      hint.title = `${r.rank.name} · ${r.points.toLocaleString(LOCALE)} pts (${tx('feats.title')})`;
-    }
-  }
-}
-function renderFeats() {
-  const r = featsNow();
-  $('feats-level').textContent = tx('feats.level', { n: r.rank.level });
-  $('feats-rankname').textContent = r.rank.name;
-  $('feats-rank-badge').innerHTML = rankSvg(r.rank.level);
-  $('feats-rank').style.setProperty('--tier', `var(--tier-${rankMetal(r.rank.level)})`);
-  const pts = tx('feats.points', { n: r.points.toLocaleString(LOCALE) });
-  $('feats-points').textContent = r.rank.next ? `${pts} · ${tx('feats.next', { n: (r.rank.next.at - r.points).toLocaleString(LOCALE), name: r.rank.next.name })}` : `${pts} · ${tx('feats.max')}`;
-  $('feats-bar').style.width = `${r.rank.next ? Math.round((r.points - r.rank.from) / (r.rank.next.at - r.rank.from) * 100) : 100}%`;
-  const list = $('feats-list');
-  // Recent bovenaan (Victor, 01/11/2026: niet zoeken of scrollen naar wat je net behaalde): de vier laatst behaalde
-  // prestaties, nieuwste eerst; minder dan een dag oud krijgt een rood stipje. Ze staan daarna ook gewoon in hun groep.
-  const recent = r.list.filter(x => x.at).sort((a, b) => b.at - a.at).slice(0, RECENT_FEATS);
-  const groups = GROUPS.map(([g]) => {
-    const items = r.list.filter(x => x.group === g);
-    const got = items.filter(x => x.at || x.value >= x.goal).length;
-    return featSection(groupName(g), `${got}/${items.length}`, items);
-  });
-  // titel en teller linksboven en rechtsboven volgen het tabblad (Victor, 10/11/2026: geen getal naast de tabs)
-  const gifts = featsTab === 'gifts';
-  $('feats-title').textContent = tx(gifts ? 'gifts.title' : 'feats.title');
-  $('feats-count').textContent = gifts ? tx('feats.count', { a: giftsAt(giftLevel).length, b: GIFTS.length }) : tx('feats.count', { a: r.earned, b: FEATS.length });
-  for (const t of ['feats', 'gifts']) $(`feats-tab-${t}`).setAttribute('aria-selected', String(featsTab === t));
-  list.setAttribute('aria-labelledby', `feats-tab-${featsTab}`);
-  if (featsTab === 'gifts') { list.replaceChildren(giftSection()); return; }
-  list.replaceChildren(...(recent.length ? [featSection(tx('feats.recent'), '', recent, true)] : []), ...groups);
-}
-const RECENT_FEATS = 4;   // vier past zonder gat in het raster van twee kolommen
-function gotLabel(at) {   // vandaag, gisteren of de datum
-  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / DAY_MS);
-  return days === 0 ? tx('feats.gotToday') : days === 1 ? tx('feats.gotYesterday') : tx('feats.got', { date: DATE_SHORT.format(at) });
-}
-function featSection(title, count, items, isRecent = false) {
-  const sec = el('section', `feats-group${isRecent ? ' is-recent' : ''}`);
-  const h = el('h3', 'feats-group-title', title);
-  h.append(el('span', '', count));
-  const ul = el('ul', 'feats-grid');
-  ul.append(...items.map(x => featTile(x, isRecent)));
-  sec.append(h, ul);
-  return sec;
-}
-function featTile(x, isRecent) {
-  const earned = Boolean(x.at) || x.value >= x.goal, hidden = x.secret && !earned;
-  const fresh = isRecent && x.at && Date.now() - x.at < DAY_MS;
-  const li = el('li', `feat tier-${x.tier}${earned ? ' is-got' : ''}${fresh ? ' is-fresh' : ''}`);
-  const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  icon.setAttribute('viewBox', '-12 -12 24 24'); icon.setAttribute('class', 'feat-badge'); icon.setAttribute('aria-hidden', 'true');
-  icon.innerHTML = badgeSvg(hidden, x.tier);
-  const body = el('div', 'feat-body');
-  const name = el('p', 'feat-name', hidden ? tx('feats.secret') : x.name);
-  name.append(el('span', 'feat-pts', `+${x.points}`));
-  body.append(name, el('p', 'feat-desc', hidden ? tx('feats.secretDesc') : x.desc));
-  if (earned) body.append(el('p', 'feat-meta', x.at ? gotLabel(x.at) : ''));
-  else if (x.goal > 1 && !hidden) {
-    const bar = el('div', 'feat-bar'), fill = el('i');
-    fill.style.width = `${Math.round(x.value / x.goal * 100)}%`;
-    bar.append(fill);
-    body.append(bar, el('p', 'feat-meta', `${x.value.toLocaleString(LOCALE)} / ${x.goal.toLocaleString(LOCALE)}`));
-  }
-  li.append(icon, body);
-  return li;
-}
-function openFeats(tab) {
-  featsTab = tab === 'gifts' ? 'gifts' : 'feats';   // ook als klik-handler: dan is tab een event, dus Prestaties
-  renderFeats();
-  if (!featsDialog.open) featsDialog.showModal();
-  featsDialog.querySelector('.feats-card').scrollTop = 0;
-}
 document.querySelector('.menu-feats-row')?.addEventListener('click', () => { setMenu(false); openFeats(); });
-$('stats-rank-hint')?.addEventListener('click', openFeats);
-$('feats-close').addEventListener('click', () => featsDialog.close());
-for (const t of ['feats', 'gifts']) $(`feats-tab-${t}`).addEventListener('click', () => { featsTab = t; renderFeats(); featsDialog.querySelector('.feats-card').scrollTop = 0; });
-featsDialog.addEventListener('click', e => { if (e.target === featsDialog) featsDialog.close(); });
+$('stats-rank-hint')?.addEventListener('click', () => openFeats());
 
 // melding bovenaan: één prestatie tegelijk, pas als de nacht na het afvinken voorbij is
 // De regisseur bepaalt wanneer: pas als het podium vrij is (na de nacht, de ster en een sterrenbeeld), en niet zolang er
