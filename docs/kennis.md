@@ -797,6 +797,7 @@ Op vraag van Victor (15/12/2026: een audit-skill als zip, "pas toe op orbit"). S
   - A4-005: de knop van het logo staat op `.brand-btn` in de `h1`; de pagina heeft weer een kop. Positie op de pixel gelijk, Enter speelt de aantrekking.
   - A10-006, eerste stap: het venster Prestaties en Geschenken naar `src/data/hall.js` (`app.js` 3981 naar 3861 regels), getest tegen een nulmeting (zelfde inhoud per tabblad, geschenk aan en uit). Valkuil die de nulmeting ving: een lokale `gifts` in `renderFeats` overschaduwde de parameter.
   - **Opnieuw voorgelegd** (nieuw risico): CSP (A7-001): het inline opstartscript zou een hash krijgen; een latere wijziging zonder nieuwe hash blokkeert het stil (dan opent `?demo` de echte lijst, flitst het thema en valt de opstartwacht weg). Scène in rust (A6-002): gemeten bij minder beweging verandert enkel de kern af en toe (oogjes, gezicht), tekenen overslaan of vertragen zou dat laten haperen.
+  - **Besluit** (Victor, 15/12/2026: "Allebei laten"): geen CSP en de scène blijft elk frame tekenen. Niet opnieuw voorstellen; enkel als er een nieuw risico opduikt (bv. een XSS-lek of een klacht over batterij).
 
 ## Open vragen
 
