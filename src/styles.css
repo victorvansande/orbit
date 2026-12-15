@@ -1918,6 +1918,11 @@ body.is-idle .controls > :not(.timer) { opacity: 0; }   /* de zandloper op gsm b
   .hud-menu [role=radio]::after { inset: 0 -6px; }
   .hud-menu #feats-badge::after, .hud-menu #intro-btn::after, .hud-menu #archive-btn::after, .hud-menu #sync-btn::after, #arch-tab-done::after, #arch-tab-snaps::after, .feats-tabs button::after, #sync summary::after { inset: -2px 0; }
   #due-toggle::after, #repeat-toggle::after, #note-toggle::after { inset: -1px 0; }
+  /* audit 15/12/2026: korte woorden (Top, Side, On, Done) ook minstens 36 px breed, gecentreerd op het woord */
+  #view-switch button { position: relative; }
+  #view-switch button::after { content: ''; position: absolute; inset: 0; }
+  #view-switch button::after, #arch-tab-done::after, #arch-tab-snaps::after { left: 50%; right: auto; width: max(100%, 36px); translate: -50% 0; }
+  .hud-menu [role=radio]::after { left: 50%; right: auto; width: max(100% + 12px, 36px); translate: -50% 0; }
 }
 @media (hover: none) { .hud-menu .menu-keys, .controls kbd, .menu-label kbd, .hud-menu kbd { display: none; } }
 
