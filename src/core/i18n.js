@@ -208,7 +208,7 @@ const NL = {
   'intro.focus': 'Focus & rust', 'intro.focusMeta': '<kbd>F</kbd> · <kbd>T</kbd>',
   'intro.focusText': 'Focus toont enkel wat telt: een grote klok, het weer, je Nu-taken, een zandloper en een fidget om mee te spelen; sleep het hoekje linksboven om de fidget groter te maken. Tempo, thema en taal kies je onder Instellingen.',
   'intro.keys': '<span><kbd>N</kbd> nieuw</span> <span><kbd>1</kbd><kbd>2</kbd> aanzicht</span> <span><kbd>F</kbd> focus</span> <span><kbd>T</kbd> tempo</span> <span><kbd>D</kbd> thema</span> <span><kbd>A</kbd> archief</span> <span><kbd>P</kbd> prestaties</span> <span><kbd>Z</kbd> ongedaan</span> <span><kbd>?</kbd> uitleg</span>',
-  'intro.note': 'Deze uitleg vind je altijd terug onder Uitleg.', 'intro.go': 'Aan de slag',
+  'intro.note': 'Deze uitleg vind je altijd terug onder Uitleg.', 'intro.go': 'Naar mijn taken',
 
   // scène
   'scene.drop': 'Naar {level}',
@@ -387,7 +387,7 @@ const EN = {
   'intro.focus': 'Focus & calm', 'intro.focusMeta': '<kbd>F</kbd> · <kbd>T</kbd>',
   'intro.focusText': 'Focus shows only what counts: a large clock, the weather, your Now tasks, an hourglass and a fidget to play with; drag its top-left corner to make it larger. Tempo, theme and language are under Settings.',
   'intro.keys': '<span><kbd>N</kbd> new</span> <span><kbd>1</kbd><kbd>2</kbd> view</span> <span><kbd>F</kbd> focus</span> <span><kbd>T</kbd> tempo</span> <span><kbd>D</kbd> theme</span> <span><kbd>A</kbd> archive</span> <span><kbd>P</kbd> achievements</span> <span><kbd>Z</kbd> undo</span> <span><kbd>?</kbd> guide</span>',
-  'intro.note': 'You can always find this guide again under Guide.', 'intro.go': 'Get started',
+  'intro.note': 'You can always find this guide again under Guide.', 'intro.go': 'To my tasks',
 
   'scene.drop': 'To {level}',
 };
