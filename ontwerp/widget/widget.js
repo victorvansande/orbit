@@ -24,6 +24,7 @@ const dayOf = (when, zone) => {
 };
 const partsOf = day => { const d = new Date(day * DAY); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, n: d.getUTCDate(), weekday: d.getUTCDay() }; };
 const sayDay = (day, locale, options = { weekday: "short", month: "short", day: "numeric" }) => formatOf(locale, { ...options, timeZone: "UTC" }).format(new Date(day * DAY));
+const weekNumber = day => { const thursday = day - (partsOf(day).weekday + 6) % 7 + 3; return 1 + Math.floor((thursday - dayAt(partsOf(thursday).year, 1, 1)) / 7); };
 const dayOfYear = day => day - dayAt(partsOf(day).year, 1, 1) + 1;
 const daysInMonth = (year, month) => partsOf(dayAt(year, month + 1, 0)).n;
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
@@ -64,8 +65,9 @@ const say = ms => ms.map(l => l.name + " nog " + l.long).join(", ");
 const lanesBare = (ms, w, h, gap) => VStack({ spacing: gap, width: w, label: say(ms) }, ms.map(l => lane(l.c, l.k, w, h)));
 
 const starIcon = (font, color) => Icon("star-four", { font, style: "fill", color });
-const addBtn = (w, h, word) => Button({ action: "add" }, HStack({ spacing: 6, width: w, height: h, background: ink, clip: "capsule" },
-  starIcon(17, ground), word ? t(word, 15, "semibold", { color: ground, padding: { trailing: 4 } }) : null, word ? null : Text("", { hidden: true, width: 0 })), { label: "Ster erbij" });
+const addBtn = (w, h, word) => Button({ action: "add" }, word
+  ? HStack({ spacing: 6, width: w, height: h, background: ink, clip: "capsule" }, starIcon(17, ground), t(word, 15, "semibold", { color: ground, padding: { trailing: 4 } }))
+  : ZStack({ width: w, height: h, background: ink, clip: "capsule" }, Icon("star-four", { font: 17, style: "fill", color: ground, label: "Ster erbij" })), { label: "Ster erbij" });
 const undoBtn = (ctx, side) => Button({ action: "undo", hidden: !ctx.state.last || stars(ctx) === 0 },
   Icon("arrow-bend-up-left", { label: "Ongedaan maken", font: 17, weight: "semibold", color: ink, width: side, height: side, border: { color: { color: ink, opacity: 0.2 }, width: 1 }, clip: "circle" }));
 
@@ -91,37 +93,41 @@ widget = {
       HStack({ spacing: 12, align: "bottom", margin: { trailing: -4, bottom: -4 } }, lanesBare(ms, W - 100, 4, 4.5), addBtn(52, 40)));
 
     // Baan met naam en wat er nog rest.
+    const today = dayOf(ctx.now, ctx.timeZone), wd = (partsOf(today).weekday + 6) % 7, monday = today - wd;
+    const v = day => (day === today ? n : day > today ? 0 : ctx.state.log[key(day * DAY + DAY / 2, "UTC")] ?? 0);
+    const weekTotal = Array.from({ length: 7 }, (_, i) => v(monday + i)).reduce((a, b) => a + b, 0);
+    const sterren = x => (x === 1 ? "1 ster" : x + " sterren");
+    const dateLine = sayDay(today, "nl-BE", { weekday: "long", day: "numeric", month: "long" }) + " · week " + weekNumber(today);
     const row = (l, font, h, cw, nameW, valW, lh) => HStack({ spacing: 8, height: h, width: cw, frameAlign: "leading" },
-      t(l.name, font, l.name === "Nu" ? "semibold" : "regular", { width: nameW, frameAlign: "leading" }), lane(l.c, l.k, cw - nameW - valW - 16, lh), second(font > 13 ? l.long : l.short, font, { width: valW, frameAlign: "trailing", monospacedDigit: true }));
+      t(l.name, font, l.name === "Nu" ? "semibold" : "regular", { width: nameW, frameAlign: "leading" }), lane(l.c, l.k, cw - nameW - valW - 16, lh), second(valW > 60 ? l.long : l.short, font, { width: valW, frameAlign: "trailing", monospacedDigit: true }));
     const rows = (font, h, cw, nameW, valW, lh) => VStack({ align: "leading", spacing: 0, width: cw },
-      valW ? HStack({ width: cw, height: 16, margin: { bottom: 4 } }, second("Banen", 13), Spacer(), second("nog te gaan", 13)) : null,
+      valW ? HStack({ width: cw, height: 16, margin: { bottom: 4 } }, second(dateLine, 13), Spacer(), second("nog te gaan", 13)) : null,
       ms.map(l => valW ? row(l, font, h, cw, nameW, valW, lh) : HStack({ spacing: 8, height: h, width: cw, frameAlign: "leading", label: l.name + " nog " + l.long },
         t(l.name, font, l.name === "Nu" ? "semibold" : "regular", { width: nameW, frameAlign: "leading" }), lane(l.c, l.k, cw - nameW - 8, lh))));
     const counter = label => VStack({ align: "leading", spacing: 2 }, second(label), HStack({ spacing: 6, align: "center" }, t(n, 34, "bold", { contentTransition: "numericText", accentable: true }), starIcon(17, RED)));
 
     if (f === "medium") return HStack({ ...card, spacing: 20, align: "top" },
-      rows(13, 24.4, W - 152, 56, 0, 10),
-      VStack({ align: "leading", spacing: 0, width: 92, maxHeight: "infinity" }, counter("Sterren"), gap,
+      VStack({ spacing: 0, width: W - 152 }, ms.map(l => row(l, 13, 24, W - 152, 56, 48, 10))),
+      VStack({ align: "leading", spacing: 0, width: 92, maxHeight: "infinity" }, counter("Sterren"), second("week " + weekTotal, 15, { contentTransition: "numericText" }), Spacer({ minLength: 4 }),
         HStack({ spacing: 8, margin: { trailing: -4, bottom: -4 } }, undoBtn(ctx, 32), addBtn(52, 40))));
 
     // De week: per dag een kolom, een stip als er niets is, een staafje dat groeit met de sterren.
-    const today = dayOf(ctx.now, ctx.timeZone), wd = (partsOf(today).weekday + 6) % 7, monday = today - wd;
-    const v = day => (day === today ? n : day > today ? 0 : ctx.state.log[key(day * DAY + DAY / 2, "UTC")] ?? 0);
-    const week = h => { const vals = Array.from({ length: 7 }, (_, i) => v(monday + i)), top = Math.max(4, ...vals);
-      return HStack({ spacing: 0, maxWidth: "infinity", label: "Sterren deze week: " + vals.join(", ") }, vals.map((x, i) => [VStack({ spacing: 4 },
+    const week = (h, head = true) => { const vals = Array.from({ length: 7 }, (_, i) => v(monday + i)), top = Math.max(4, ...vals);
+      return VStack({ spacing: 8, maxWidth: "infinity" }, head ? HStack({ maxWidth: "infinity" }, second("Deze week", 13), Spacer(), second(sterren(weekTotal), 13)) : null,
+        HStack({ spacing: 0, maxWidth: "infinity", label: "Sterren deze week: " + vals.join(", ") }, vals.map((x, i) => [VStack({ spacing: 4 },
         ZStack({ align: "bottom", width: 8, height: h }, Capsule({ fill: x > 0 || monday + i === today ? RED : { color: ink, opacity: 0.25 }, width: 8, height: Math.max(8, x / top * h) })),
-        (monday + i === today ? t : second)(sayDay(monday + i, "nl-BE", { weekday: "narrow" }), 13, monday + i === today ? "semibold" : "regular", { fixedSize: true, label: sayDay(monday + i, "nl-BE", { weekday: "long" }) + ", " + (x === 1 ? "1 ster" : x + " sterren") })), i < 6 ? Spacer({ minLength: 0 }) : null])); };
+        (monday + i === today ? t : second)(sayDay(monday + i, "nl-BE", { weekday: "narrow" }), 13, monday + i === today ? "semibold" : "regular", { fixedSize: true, label: sayDay(monday + i, "nl-BE", { weekday: "long" }) + ", " + (x === 1 ? "1 ster" : x + " sterren") })), i < 6 ? Spacer({ minLength: 0 }) : null]))); };
     const top = HStack({ spacing: 8, align: "top" }, counter("Sterren vandaag"), Spacer(), HStack({ spacing: 8, margin: { top: -4, trailing: -4 } }, undoBtn(ctx, 40), addBtn(96, 40, "Ster")));
     const month = () => { const d = partsOf(today), dim = daysInMonth(d.year, d.month), first = today - d.n + 1, vals = Array.from({ length: dim }, (_, i) => v(first + i));
       const total = vals.reduce((a, b) => a + b, 0), most = Math.max(1, ...vals);
-      return VStack({ align: "leading", spacing: 8, maxWidth: "infinity" }, HStack({ maxWidth: "infinity" }, second(sayDay(today, "nl-BE", { month: "long" }), 15), Spacer(), second(total === 1 ? "1 ster" : total + " sterren", 15)),
+      return VStack({ align: "leading", spacing: 8, maxWidth: "infinity" }, HStack({ maxWidth: "infinity" }, second(sayDay(today, "nl-BE", { month: "long" }), 15), Spacer(), second(sterren(total), 15)),
         Dots({ data: vals.map((x, i) => first + i > today ? 0 : x / most), columns: 16, gap: 0.3, shape: "circle", color: RED, today: d.n - 1, maxWidth: "infinity" })); };
 
     if (f === "extraWide") return HStack({ ...card, spacing: 32, align: "top" },
       VStack({ align: "leading", spacing: 16, maxWidth: "infinity", maxHeight: "infinity" }, top, gap, rows(15, 36, (W - 72) / 2, 70, 88, 10)),
-      VStack({ align: "leading", spacing: 16, maxWidth: "infinity", maxHeight: "infinity" }, second("Deze week"), week(72), gap, month()));
+      VStack({ align: "leading", spacing: 16, maxWidth: "infinity", maxHeight: "infinity" }, week(72), gap, month()));
     if (f === "extraLarge") return VStack({ ...card, spacing: 16 }, top, rows(15, 38, W - 40, 70, 88, 10), week(56), gap, month());
-    return VStack({ ...card, spacing: 16 }, top, rows(15, Math.floor((H - 32 - 195) / 5), W - 40, 70, 88, 10), gap, week(28));
+    return VStack({ ...card, spacing: 16 }, top, rows(15, Math.floor((H - 32 - 195) / 5), W - 40, 70, 88, 10), gap, week(28, false));
   },
   extraWide: ctx => widget.render(ctx),
   lockScreen: {
