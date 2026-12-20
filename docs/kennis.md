@@ -799,6 +799,14 @@ Op vraag van Victor (15/12/2026: een audit-skill als zip, "pas toe op orbit"). S
   - **Opnieuw voorgelegd** (nieuw risico): CSP (A7-001): het inline opstartscript zou een hash krijgen; een latere wijziging zonder nieuwe hash blokkeert het stil (dan opent `?demo` de echte lijst, flitst het thema en valt de opstartwacht weg). Scène in rust (A6-002): gemeten bij minder beweging verandert enkel de kern af en toe (oogjes, gezicht), tekenen overslaan of vertragen zou dat laten haperen.
   - **Besluit** (Victor, 15/12/2026: "Allebei laten"): geen CSP en de scène blijft elk frame tekenen. Niet opnieuw voorstellen; enkel als er een nieuw risico opduikt (bv. een XSS-lek of een klacht over batterij).
 
+## iPhone-widget (20/12/2026, Claude Code)
+
+Op vraag van Victor ("niet zomaar een kopie van de app, een widget die op zichzelf bestaat") een Claude-widget gemaakt met de skill iphone-widget-builder: artifact "Orbit banen" (https://claude.ai/artifact/FdFwDBjYnTsKBJ8iKYDttW). Bron in `ontwerp/widget/` (`widget.js`, `widget.json`, `look.json`); niets in de app laadt het.
+- Inhoud: vijf banen Nu (uur), Vandaag, Week (maandag eerst), Maand, Jaar met een taps toelopende komeet op het verstreken deel en "nog te gaan"; sterrenteller (`star-four`, +1 en ongedaan maken, log per dag) met week en maand in groot en extra groot. Toegangsscherm (cirkel, rechthoek, regel) en een bedieningsknop "Ster erbij".
+- Geen koppeling met de echte taken of sync: de synclsleutel mag niet in een widget. Sterren van de widget staan los van `priority-orbit.stars.v2`.
+- "Ooit" werd "Jaar" (Ooit heeft geen einde), in de kleur van Ooit. Geen visuele voorstellen vooraf (de skill laat geen tussenvraag toe). Open: Victor kiest of Jaar/Ooit en de richting blijven.
+- Wijzigen: skill opnieuw, bestanden uit `ontwerp/widget/` in een nieuwe map, `check.mjs`, nieuwe versie van hetzelfde artifact.
+
 ## Open vragen
 
 - Sync-server staat live; nog na te gaan: werkt `workers.dev` op het werknetwerk van Victor.
@@ -1069,3 +1077,4 @@ Eén regel per sessie, nieuwste onderaan: datum, tool, wat af is, wat openstaat.
 - 15/11/2026, Claude Code: vijf fidgets naar stukken van ascii-magic.com, eigen code (hun bron is niet vrij): Kleurkiezer, Spinners en Jaar (groep Interactief & Spel), Rif en Woud (groep Natuur); stippenrenderer `src/focus/dots.js`; Jaar toont je echte afgevinkte taken per dag. Open: Victor speelt op pc en gsm.
 - 15/11/2026, Claude Code: Kleurkiezer vervangen door het origineel van ASCII Magic, letterlijk op vraag van Victor (`src/vendor/colorpicker.js`, getekend in de look "dots" door `src/focus/ascii.js`, eigen versie weg). Open: Victor kijkt; geen aanraking in het origineel.
 - 15/11/2026, Claude Code: Spinners vervangen door het origineel van ASCII Magic, letterlijk op vraag van Victor (`src/vendor/spinners.js`, look "dense" in `src/focus/ascii.js`, kit gedeeld in `src/vendor/asciikit.js`). Open: Victor kijkt.
+- 15/11/2026, Claude Code: Rif vervangen door het origineel van ASCII Magic, letterlijk op vraag van Victor (`src/vendor/reef.js`, look "dots"). Woud en Jaar zijn nog eigen code. Open: Victor kijkt.

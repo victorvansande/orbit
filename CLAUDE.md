@@ -78,7 +78,6 @@ src/vendor/ code van derden met bron en licentie, pas geladen als nodig
 
 Hooguit de laatste 10 regels, nieuwste onderaan (oudere: einde van `docs/kennis.md`).
 
-- 15/11/2026, Claude Code: Rif vervangen door het origineel van ASCII Magic, letterlijk op vraag van Victor (`src/vendor/reef.js`, look "dots"). Woud en Jaar zijn nog eigen code. Open: Victor kijkt.
 - 15/11/2026, Claude Code: Woud vervangen door het origineel van ASCII Magic, letterlijk op vraag van Victor; ook hun renderer (`paintTone`) en scene.js nu letterlijk in `src/vendor/ascii*.js`, dus alle vier de stukken tekenen exact zoals bij hen. Jaar blijft eigen code met echte gegevens. Open: Victor kijkt.
 - 17/11/2026, Claude Code: herhalende taak verwijderen vraagt nu Enkel deze of Hele reeks (regel onder de taak); Enkel deze slaat over zonder ster en zet meteen de volgende (notitie gaat mee), het zwarte gat slaat altijd enkel deze keer over. Open: Victor probeert op pc en gsm (vegen).
 - 17/11/2026, Claude Code: details van de sterrenteller sluiten bij een tik ernaast of Esc, zoals de andere vensters (een veeg om te scrollen sluit niet). Open: Victor probeert op pc en gsm.
@@ -88,3 +87,4 @@ Hooguit de laatste 10 regels, nieuwste onderaan (oudere: einde van `docs/kennis.
 - 18/11/2026, Claude Code: fidget Halftone (`raster`) verwijderd; keuzemenu van het bakje in twee strak gestapelde kolommen (Vloeistof + Natuur, Interactief + Paneel), geen leegte meer. Open: Victor kijkt op pc en gsm.
 - 15/12/2026, Claude Code: audit met de audit-skill van Victor; terugvalteksten in `index.html` gelijk aan `i18n.js`, dode luisteraar weg, Structuur en Bestanden bijgewerkt (details: `docs/kennis.md`, Audit met de audit-skill). Open: Victor kiest uit de voorstellen in het gesprek.
 - 15/12/2026, Claude Code: voorstellen uit de audit uitgevoerd: ongedaan maken net na verwijderen, trefzones 36 px, knop Naar mijn taken, sterren via een raster (opstart met 3000 sterren 1,4 s), logo-knop in de h1, venster Prestaties naar `src/data/hall.js`. CSP en scène in rust: Victor koos laten. Open: Victor probeert verwijderen en trefzones op gsm.
+- 20/12/2026, Claude Code: iPhone-widget "Orbit banen" (Claude-artifact, bron `ontwerp/widget/`): vijf banen uur tot jaar met kometen, sterrenteller, toegangsscherm; los van de echte taken. Open: Victor kiest Jaar of Ooit en of de richting blijft.
