@@ -1,0 +1,6 @@
+# werkbestanden van de widget-checker
+*
+!.gitignore
+!widget.js
+!widget.json
+!look.json
